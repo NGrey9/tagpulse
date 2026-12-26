@@ -5,6 +5,18 @@ All notable changes to **TagPulse** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-26
+
+### Added
+- **TagPulse Pro — Live Polar.sh USD Checkouts (`$49` Indie & `$149` Agency):**
+  - Wired verified live Polar.sh Merchant of Record checkout links into `docs/index.html` and `README.md` with `target="_blank" rel="noopener noreferrer"`:
+    - **Indie Pro (`$49` one-time):** `TAGPULSE-...` License Key (3 activations) + `tagpulse-pro-v1.0.0.zip` (`94,648` bytes, SHA-256 `72f20d65c34f1f5b6475893510ef3df58a4751819e720d6360880f6a6b5ea5ab`) & `.sha256`.
+    - **Agency Pro (`$149` one-time):** `TAGPULSE-AGENCY-...` License Key (15 activations) + same verified Pro bundle & `.sha256`.
+  - Commercial Pro Pack (`tagpulse-pro-v1.0.0.zip`) is delivered privately via Polar.sh and kept 100% separate from the public MIT repository (`0` `pro-pack/` directories, `0` commercial Pro `.zip` archives in public Git).
+- **Legal & Verification Hardening:**
+  - Updated `docs/terms.html`, `docs/refund.html`, and `docs/privacy.html` for Polar.sh Merchant of Record licensing and 14-day full refund guarantee while preserving MIT Free Core (`$0` forever), Chrome Web Store `125/132`-char `manifest.json`, and Strict CSP (`connect-src 'none'`, `0` CDNs, `0` `innerHTML`).
+  - Upgraded `tests/verify-repo.test.mjs` with exact Polar.sh URL allowlist & Pro bundle separation checks, and added `tests/playwright-subpath-audit.py` verifying `/tagpulse/` (`polarLinksVerified: 2`, `0px` desktop/mobile overflow, active XSS probe `undefined`).
+
 ## [1.0.0] - 2026-12-26
 
 ### Added

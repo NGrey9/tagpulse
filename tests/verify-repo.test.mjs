@@ -14,6 +14,10 @@ const DIST_ZIP = path.join(ROOT, "dist", "tagpulse-auditor-v1.0.0.zip");
 
 const HTML_FILES = ["index.html", "privacy.html", "terms.html", "refund.html"];
 const ALL_DOCS_FILES = [...HTML_FILES, "styles.css", "app.js"];
+const POLAR_TAGPULSE_INDIE = "https://buy.polar.sh/polar_cl_yLtimau3JayAkoPGq2BPqwxjpGMI7pCitlBWC2eZezF";
+const POLAR_TAGPULSE_AGENCY = "https://buy.polar.sh/polar_cl_PBHQyF7ZSez45sKAUj06dDtk0m89eWWzRX3ok1ukK6J";
+const ALLOWED_POLAR_CHECKOUT_URLS = new Set([POLAR_TAGPULSE_INDIE, POLAR_TAGPULSE_AGENCY]);
+const PRO_ZIP_SHA256 = "72f20d65c34f1f5b6475893510ef3df58a4751819e720d6360880f6a6b5ea5ab";
 
 const VOID_TAGS = new Set([
   "area",
@@ -210,7 +214,12 @@ test("GitHub Pages docs/ HTML pages have balanced tags, subpath-safe links, zero
       }
       if (value.startsWith("https://")) {
         const u = new URL(value);
-        assert.ok(u.hostname !== ["buy", "polar", "sh"].join("."), `docs/${file}: fabricated Polar checkout URL forbidden`);
+        if (u.hostname === "buy.polar.sh") {
+          assert.ok(
+            ALLOWED_POLAR_CHECKOUT_URLS.has(value),
+            `docs/${file}: unauthorized Polar.sh checkout URL ${value}`
+          );
+        }
         assert.ok(
           ![["example", "com"].join("."), ["tagpulse", "dev"].join(".")].includes(u.hostname),
           `docs/${file}: unowned/placeholder host ${u.hostname}`
@@ -228,7 +237,13 @@ test("GitHub Pages docs/ HTML pages have balanced tags, subpath-safe links, zero
   }
 });
 
-test("Zero local paths, zero placeholders, zero fake Polar links, zero secrets & verified ZIP SHA-256", () => {
+test("Zero local paths, zero placeholders, zero pro-pack leaks, exact 2/2 live Polar links, zero secrets & verified ZIP SHA-256", () => {
+  // Commercial Pro Pack must remain completely separate from the public MIT repository
+  assert.equal(fs.existsSync(path.join(ROOT, "pro-pack")), false, "pro-pack/ must not exist in public MIT repo");
+  for (const name of fs.readdirSync(path.join(ROOT, "dist"))) {
+    assert.equal(/pro/i.test(name), false, `Commercial Pro archive must not exist in dist/: ${name}`);
+  }
+
   const files = walkTrackedTextFiles(ROOT);
   const forbiddenPatterns = [
     { name: "local workspace slug", re: new RegExp(["Make", "Moneyv2"].join(""), "i") },
@@ -238,16 +253,22 @@ test("Zero local paths, zero placeholders, zero fake Polar links, zero secrets &
     { name: "unfinished marker", re: new RegExp("\\b(?:" + ["TO", "DO"].join("") + "|" + ["FIX", "ME"].join("") + ")\\b") },
     { name: "placeholder domain", re: new RegExp(["example", "\\.com"].join(""), "i") },
     { name: "unowned product domain", re: new RegExp(["tagpulse", "\\.dev"].join(""), "i") },
-    { name: "fabricated Polar checkout link", re: new RegExp([["buy", "polar", "sh"].join("\\."), ["polar", "cl_"].join("_")].join("|"), "i") },
     { name: "internal swarm note", re: new RegExp(["@coord", "inator|@veri", "fier|swarm_", "wait|read_", "board"].join(""), "i") },
     { name: "private key / token secret", re: /BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|sk_live_[A-Za-z0-9]{20,}|sk-proj-[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|xoxb-\d{10,}-\d{10,}-[A-Za-z0-9]{16,}|AIza[A-Za-z0-9_-]{35}/ },
   ];
 
+  const polarUrlRe = /https:\/\/buy\.polar\.sh\/[^\s"')>]+/g;
   for (const filePath of files) {
     const content = fs.readFileSync(filePath, "utf8");
     const rel = path.relative(ROOT, filePath);
     for (const { name, re } of forbiddenPatterns) {
       assert.doesNotMatch(content, re, `${rel}: forbidden pattern "${name}" found`);
+    }
+    for (const match of content.matchAll(polarUrlRe)) {
+      assert.ok(
+        ALLOWED_POLAR_CHECKOUT_URLS.has(match[0]),
+        `${rel}: unauthorized Polar.sh checkout URL ${match[0]}`
+      );
     }
   }
 
@@ -263,10 +284,33 @@ test("Zero local paths, zero placeholders, zero fake Polar links, zero secrets &
   const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
   const indexHtml = fs.readFileSync(path.join(DOCS_DIR, "index.html"), "utf8");
   const changelog = fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8");
+  const termsHtml = fs.readFileSync(path.join(DOCS_DIR, "terms.html"), "utf8");
+  const refundHtml = fs.readFileSync(path.join(DOCS_DIR, "refund.html"), "utf8");
+  const privacyHtml = fs.readFileSync(path.join(DOCS_DIR, "privacy.html"), "utf8");
 
   assert.ok(readme.includes(zipSha256), `README.md missing verified ZIP SHA-256 ${zipSha256}`);
   assert.ok(indexHtml.includes(zipSha256), `docs/index.html missing verified ZIP SHA-256 ${zipSha256}`);
   assert.ok(changelog.includes(zipSha256), `CHANGELOG.md missing verified ZIP SHA-256 ${zipSha256}`);
+
+  // Verify exact 2/2 live Polar.sh checkout links & Pro bundle SHA-256 metadata
+  const foundIndexPolar = new Set([...indexHtml.matchAll(polarUrlRe)].map((m) => m[0]));
+  assert.deepEqual(foundIndexPolar, ALLOWED_POLAR_CHECKOUT_URLS, "docs/index.html must expose exact 2 live TagPulse Pro Polar.sh links");
+  for (const url of ALLOWED_POLAR_CHECKOUT_URLS) {
+    assert.ok(readme.includes(url), `README.md missing live Polar.sh URL ${url}`);
+    const anchorRe = new RegExp(`<a\\b[^>]*href="${url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[^>]*>`, "g");
+    const anchors = [...indexHtml.matchAll(anchorRe)];
+    assert.ok(anchors.length >= 1, `docs/index.html missing <a> for ${url}`);
+    for (const [tag] of anchors) {
+      assert.match(tag, /\btarget="_blank"/, `Polar anchor missing target="_blank": ${tag}`);
+      assert.match(tag, /\brel="[^"]*noopener[^"]*noreferrer[^"]*"/, `Polar anchor missing rel="noopener noreferrer": ${tag}`);
+    }
+  }
+  for (const [label, text] of [["docs/index.html", indexHtml], ["README.md", readme], ["CHANGELOG.md", changelog], ["docs/terms.html", termsHtml]]) {
+    assert.ok(text.includes(PRO_ZIP_SHA256), `${label} missing verified Pro bundle SHA-256 ${PRO_ZIP_SHA256}`);
+    assert.ok(text.includes("94,648"), `${label} missing verified Pro bundle size (94,648 B)`);
+    assert.ok(text.includes("tagpulse-pro-v1.0.0.zip"), `${label} missing tagpulse-pro-v1.0.0.zip reference`);
+  }
+  assert.ok(termsHtml.includes("Polar.sh") && refundHtml.includes("Polar.sh") && privacyHtml.includes("Polar.sh"), "Legal pages must document Polar.sh Merchant of Record");
 
   for (const required of [
     "https://github.com/NGrey9/tagpulse",

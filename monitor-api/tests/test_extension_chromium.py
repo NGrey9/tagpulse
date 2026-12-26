@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import http.server
 import json
+import re
 import threading
 import zipfile
 from pathlib import Path
@@ -124,7 +125,10 @@ def test_docs_site_and_cws_privacy_readiness():
     assert (docs_dir / ".nojekyll").stat().st_size == 0
 
     unowned_domain = "tagpulse" + ".dev"
-    fake_polar = "buy." + "polar.sh"
+    expected_polar_links = {
+        "https://buy.polar.sh/polar_cl_yLtimau3JayAkoPGq2BPqwxjpGMI7pCitlBWC2eZezF",
+        "https://buy.polar.sh/polar_cl_PBHQyF7ZSez45sKAUj06dDtk0m89eWWzRX3ok1ukK6J",
+    }
     index_html = (docs_dir / "index.html").read_text(encoding="utf-8")
     assert "https://github.com/NGrey9/tagpulse" in index_html
     assert "https://ngrey9.github.io/veristack-studio/#contact" in index_html
@@ -133,7 +137,8 @@ def test_docs_site_and_cws_privacy_readiness():
     assert "./terms.html" in index_html
     assert "./refund.html" in index_html
     assert unowned_domain not in index_html
-    assert fake_polar not in index_html
+    found_polar_links = set(re.findall(r"https://buy\.polar\.sh/[A-Za-z0-9_-]+", index_html))
+    assert found_polar_links == expected_polar_links, f"Expected exact 2 live Polar.sh links, got {found_polar_links}"
 
     privacy_html = (docs_dir / "privacy.html").read_text(encoding="utf-8")
     assert "Chrome Web Store User Data Policy" in privacy_html

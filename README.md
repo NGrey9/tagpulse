@@ -185,10 +185,22 @@ TagPulse was engineered by **Nguyen Thanh Nhan (VeriStack Studio / NGrey9)** usi
 
 ---
 
-## Commercial Support & B2B Analytics QA Services
+## TagPulse Pro (`v1.2.0` — Live Polar.sh USD Checkouts) & B2B Analytics QA Services
 
-TagPulse is free and open-source under the [MIT License](./LICENSE). If your team or performance agency needs:
-- **B2B Analytics QA & Consent Regression Wedge (`$600–$1,200` fixed-scope milestone):** turnkey Playwright checkout funnel assertions, EEA/UK CMP banner transition tests, GitHub Actions CI gating, and Slack/Discord alerts with 100% client IP ownership.
-- **Managed 24/7 Monitoring Hosting Inquiry:** hands-off monitoring setup for DTC stores or multi-client agencies.
+TagPulse Core (`extension/`, `monitor-api/`, `docs/`) is free and open-source forever (`$0`) under the [MIT License](./LICENSE).
+
+For analytics engineers, DTC merchants, and multi-client performance agencies, **TagPulse Pro** is available via **Polar.sh (Merchant of Record)** with instant License Key delivery plus private digital delivery of `tagpulse-pro-v1.0.0.zip` (**94,648 bytes**, SHA-256 `72f20d65c34f1f5b6475893510ef3df58a4751819e720d6360880f6a6b5ea5ab`) & `.sha256` checksum — kept 100% separate from this public MIT repository (`0` `pro-pack/` directories, `0` commercial Pro `.zip` archives in public Git):
+
+| Tier | Price (USD) | License Key & Activations | Polar.sh Live Checkout |
+| :--- | :---: | :--- | :--- |
+| **TagPulse Pro — Indie** | **`$49` One-Time** | `TAGPULSE-...` (`3` activations) + `tagpulse-pro-v1.0.0.zip` (`94,648 B`) & `.sha256` | [Buy Indie Pro ($49)](https://buy.polar.sh/polar_cl_yLtimau3JayAkoPGq2BPqwxjpGMI7pCitlBWC2eZezF) |
+| **TagPulse Pro — Agency** | **`$149` One-Time** | `TAGPULSE-AGENCY-...` (`15` activations) + `tagpulse-pro-v1.0.0.zip` (`94,648 B`) & `.sha256` | [Buy Agency Pro ($149)](https://buy.polar.sh/polar_cl_PBHQyF7ZSez45sKAUj06dDtk0m89eWWzRX3ok1ukK6J) |
+
+- **Commercial Pro Bundle Verification (`tagpulse-pro-v1.0.0.zip`, `94,648 B`):**
+  ```text
+  72f20d65c34f1f5b6475893510ef3df58a4751819e720d6360880f6a6b5ea5ab  tagpulse-pro-v1.0.0.zip
+  ```
+- **Merchant of Record & Guarantee:** Checkout, global VAT/GST/Sales Tax compliance, and receipts are processed by **Polar.sh**, covered by our [14-Day Refund Policy](https://ngrey9.github.io/tagpulse/refund.html).
+- **Custom B2B Analytics QA & Consent Regression Wedge (`$600–$1,200` fixed-scope milestone):** turnkey Playwright checkout funnel assertions, EEA/UK CMP banner transition tests, GitHub Actions CI gating, and Slack/Discord alerts with 100% client IP ownership.
 
 Contact **VeriStack Studio** directly at [https://ngrey9.github.io/veristack-studio/#contact](https://ngrey9.github.io/veristack-studio/#contact) or email `nguyennhanqng123@gmail.com`.
