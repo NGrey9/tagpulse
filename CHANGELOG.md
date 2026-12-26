@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to **TagPulse** will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-12-26
+
+### Added
+- **Chrome MV3 Extension (`extension/` + `dist/tagpulse-auditor-v1.0.0.zip`):**
+  - Least-privilege Manifest V3 extension (`webRequest`, `activeTab`, `storage`, `scripting` + scoped analytics `host_permissions`, `homepage_url` pointing to `https://ngrey9.github.io/tagpulse/`).
+  - Real-time GA4 GET & multi-line batched POST `/g/collect` parsing, full Google Consent Mode v2 (`gcs` + `gcd`) decoding with EEA/UK default-denied validation, GTM container + PII-redacted `dataLayer` inspection, and Meta Pixel duplicate/revenue/CAPI `eid` auditing.
+  - Per-tab serialized async storage queue (`enqueueTabOp`) preventing `chrome.storage.session` race conditions during concurrent beacon bursts.
+  - XSS-escaped printable Client PDF Audit Report (`window.print()`) and JSON export.
+  - Deterministic Chrome Web Store package `dist/tagpulse-auditor-v1.0.0.zip` (40,767 bytes, SHA-256 `e0911e223e221ff7a9823f7579fc0aa6e19e3fb78b2b925163793d6373024c22`).
+- **Playwright Chromium CLI & 24/7 Monitoring API (`monitor-api/`):**
+  - One-shot CI/CD CLI (`python -m app.cli`) with deterministic exit codes (`0` pass, `2` regression failure, `1` validation/runtime error), optional CMP banner clicking (`--consent-selector`), and JSON report export (`--out`).
+  - FastAPI REST API, SQLite WAL persistence, run-to-run regression diffing, Web Dashboard (`/`), periodic scheduler (`app/scheduler.py`), and Slack Block Kit / Discord Embed / generic JSON webhook alerts.
+  - Hardened SSRF guard in `app/schemas.py` always blocking cloud metadata endpoints and automatically blocking private/loopback networks in production (`TAGPULSE_ENV=production` / `TAGPULSE_BLOCK_PRIVATE_URLS=1`).
+  - Production `Dockerfile` built on `mcr.microsoft.com/playwright/python`.
+- **GitHub Pages Documentation, Chrome Web Store Privacy Policy & Governance (`docs/`, `.github/workflows/ci.yml`):**
+  - Zero-CDN static GitHub Pages site (`docs/index.html`, `docs/privacy.html`, `docs/terms.html`, `docs/refund.html`, `docs/styles.css`, `docs/app.js`, `docs/.nojekyll`) including an interactive browser-local Consent Mode v2 (`gcd`/`gcs`) decoder and Chrome Web Store Limited Use Privacy Policy.
+  - OpenSSF governance files (`LICENSE`, `README.md`, `SECURITY.md`, `CONTRIBUTING.md`, `CHANGELOG.md`), cross-platform Ubuntu/Windows GitHub Actions CI, and full JS + Python + real Chromium Playwright test suites.

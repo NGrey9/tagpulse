@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Service — TagPulse</title>
+  <meta name="description" content="Terms of Service for TagPulse open-source Chrome MV3 extension, Playwright monitor, and optional VeriStack Studio B2B engagements." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="logo" href="./index.html">
+        <span class="logo-mark" aria-hidden="true">∿</span>
+        <span>
+          TagPulse
+          <span class="logo-sub">Terms of Service</span>
+        </span>
+      </a>
+      <button class="nav-toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="primary-nav">
+        Menu
+      </button>
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links" id="primary-nav">
+          <li><a href="./index.html">Home</a></li>
+          <li><a href="./privacy.html">Privacy</a></li>
+          <li><a href="./terms.html">Terms</a></li>
+          <li><a href="./refund.html">Refunds</a></li>
+          <li><a href="https://github.com/NGrey9/tagpulse" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="legal-hero">
+    <div class="wrap-narrow">
+      <h1>Terms of Service</h1>
+      <div class="legal-meta">Effective Date: December 26, 2026 · TagPulse Auditor &amp; TagPulse Monitor (Nguyen Thanh Nhan / VeriStack Studio)</div>
+    </div>
+  </section>
+
+  <main id="main-content" class="legal-body">
+    <div class="wrap-narrow">
+      <h2>1. Open-Source Software License (MIT)</h2>
+      <p>
+        The TagPulse source code—including the TagPulse Auditor Chrome MV3 Extension, the Playwright Python CLI, and the Monitor API—is released under the <strong>MIT License</strong> (see <a href="https://github.com/NGrey9/tagpulse/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a>). You may inspect, run, modify, and self-host the software free of charge in accordance with the MIT License terms.
+      </p>
+
+      <h2>2. Acceptable Use Policy</h2>
+      <p>When using TagPulse Auditor or running automated Playwright checks via TagPulse Monitor, you agree that:</p>
+      <ul>
+        <li>You will only configure automated Playwright monitoring against websites that you own, operate, or have explicit authorization to test (for example, client properties under an agency or QA contract).</li>
+        <li>You will not use automated browser checks to conduct denial-of-service attacks, bypass authentication or paywalls, harvest personal user data, or violate applicable laws.</li>
+        <li>For self-hosted cloud deployments, you are responsible for keeping SSRF protections enabled (<code>TAGPULSE_ENV=production</code> / <code>TAGPULSE_BLOCK_PRIVATE_URLS=1</code>) and securing network access to your Monitor API instance.</li>
+      </ul>
+
+      <h2>3. Technical Compliance Disclaimer</h2>
+      <p>
+        TagPulse provides automated engineering diagnostics for GA4, Google Consent Mode v2 (<code>gcs</code>/<code>gcd</code>), Google Tag Manager, and Meta Pixel. Health Scores and EEA/UK readiness indicators are technical QA aids only and do <strong>not</strong> constitute formal legal advice regarding GDPR, UK GDPR, ePrivacy, or CCPA compliance. Consult qualified legal counsel for regulatory sign-off.
+      </p>
+
+      <h2>4. Optional B2B Engineering &amp; Managed Services</h2>
+      <p>
+        Custom B2B analytics QA suites, CI integration milestones, or managed monitoring agreements requested via <a href="https://ngrey9.github.io/veristack-studio/#contact" target="_blank" rel="noopener noreferrer">VeriStack Studio</a> are governed by their written Statement of Work (SOW) or service invoice. Unless otherwise agreed in writing, clients receive 100% IP ownership of bespoke test suites delivered under paid B2B SOWs.
+      </p>
+
+      <h2>5. Disclaimer of Warranties &amp; Limitation of Liability</h2>
+      <p>
+        As stated in the MIT License, the software is provided "as is", without warranty of any kind, express or implied. Third-party websites, Consent Management Platforms (CMPs), and ad network beacon formats may change without notice.
+      </p>
+
+      <h2>6. Contact</h2>
+      <p>
+        Questions about these Terms or commercial licensing may be directed to <strong>Nguyen Thanh Nhan (VeriStack Studio)</strong> at <a href="mailto:nguyennhanqng123@gmail.com">nguyennhanqng123@gmail.com</a>.
+      </p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-bottom footer-compact">
+      <span>© 2026 Nguyen Thanh Nhan / VeriStack Studio (NGrey9) · MIT License</span>
+      <div class="footer-links">
+        <a href="./index.html">Home</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./terms.html">Terms of Service</a>
+        <a href="./refund.html">Refund Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

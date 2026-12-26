@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TagPulse Auditor</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon32.png" alt="TagPulse" class="brand-icon" width="24" height="24" />
+      <div>
+        <div class="brand-name">TagPulse Auditor</div>
+        <div id="site-host" class="brand-host">Scanning active tab...</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-rescan" class="icon-btn" type="button" title="Re-scan active tab">↻</button>
+      <button id="btn-clear" class="icon-btn" type="button" title="Clear captured hits">✕</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="gauge-wrap">
+      <svg class="gauge" viewBox="0 0 88 88" width="84" height="84" aria-label="Health Score">
+        <circle class="gauge-track" cx="44" cy="44" r="36" />
+        <circle id="gauge-ring" class="gauge-ring" cx="44" cy="44" r="36" stroke-dasharray="226.2" stroke-dashoffset="226.2" />
+      </svg>
+      <div class="gauge-center">
+        <span id="score-number" class="score-number">--</span>
+        <span id="score-grade" class="score-grade">-</span>
+      </div>
+    </div>
+    <div class="hero-info">
+      <div id="status-pill" class="status-pill status-neutral">Analyzing...</div>
+      <div id="hero-summary" class="hero-summary">Inspecting GA4, Consent Mode v2, GTM &amp; Meta Pixel locally.</div>
+      <div class="pill-row">
+        <span id="pill-ga4" class="mini-pill">GA4: 0</span>
+        <span id="pill-consent" class="mini-pill">Consent v2: --</span>
+        <span id="pill-gtm" class="mini-pill">GTM: 0</span>
+        <span id="pill-meta" class="mini-pill">Meta: 0</span>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="overview" type="button" role="tab">Overview</button>
+    <button class="tab" data-tab="ga4" type="button" role="tab">GA4</button>
+    <button class="tab" data-tab="consent" type="button" role="tab">Consent v2</button>
+    <button class="tab" data-tab="gtm" type="button" role="tab">GTM</button>
+    <button class="tab" data-tab="meta" type="button" role="tab">Meta</button>
+  </nav>
+
+  <main id="panel-content" class="panel-content">
+    <div class="empty-state">Loading tracking signals...</div>
+  </main>
+
+  <footer class="footer">
+    <button id="btn-export-pdf" class="btn-primary" type="button">
+      Export Client PDF Audit Report
+    </button>
+    <div class="footer-sub">
+      <span class="privacy-tag">Zero PII · 100% Local</span>
+      <a id="link-monitor" class="upgrade-link" href="https://ngrey9.github.io/tagpulse/#monitoring" target="_blank" rel="noopener noreferrer">
+        24/7 Playwright Monitor →
+      </a>
+    </div>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

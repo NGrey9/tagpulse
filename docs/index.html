@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TagPulse — Open-Source Chrome MV3 &amp; Playwright GA4 / Consent Mode v2 Auditor</title>
+  <meta name="description" content="Audit GA4 events, Google Consent Mode v2 (gcs/gcd), GTM dataLayer, and Meta Pixel beacons locally in Chrome MV3 or automate Playwright regression checks in CI/CD." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="logo" href="./index.html">
+        <span class="logo-mark" aria-hidden="true">∿</span>
+        <span>
+          TagPulse
+          <span class="logo-sub">MIT Open Source · VeriStack Studio</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="primary-nav">
+        Menu
+      </button>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links" id="primary-nav">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#decoder">Consent v2 Decoder</a></li>
+          <li><a href="#quickstart">Quickstart</a></li>
+          <li><a href="#monitoring">Monitoring &amp; B2B</a></li>
+          <li><a href="./privacy.html">Privacy</a></li>
+          <li><a class="btn btn-primary btn-sm" href="https://github.com/NGrey9/tagpulse" target="_blank" rel="noopener noreferrer">GitHub Repo</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">MIT Open Source · Chrome MV3 + Playwright Chromium · Zero PII</span>
+          <h1>Catch broken GA4, Consent Mode v2 &amp; Meta Pixel tags before they burn ad spend.</h1>
+          <p class="lead">
+            Inspect tracking beacons <strong>100% locally</strong> with the Manifest V3 Chrome Extension (exporting Client PDF Audit Reports in 1 click) and run identical Python <strong>Playwright Chromium regression checks</strong> from your CI pipeline or self-hosted 24/7 monitor dashboard.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-emerald" href="https://github.com/NGrey9/tagpulse/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer">Download MV3 Extension v1.0.0 (.zip)</a>
+            <a class="btn btn-dark" href="#quickstart">Run Playwright CLI &amp; API</a>
+            <a class="btn btn-outline" href="https://ngrey9.github.io/veristack-studio/#contact" target="_blank" rel="noopener noreferrer">Request B2B QA Setup</a>
+          </div>
+          <div class="trust-row">
+            <span>✓ MIT Licensed</span>
+            <span>✓ 100% Local-First Extension (Zero PII)</span>
+            <span>✓ Exact JS &amp; Python Parser Parity</span>
+            <span>✓ Hardened SSRF Guard</span>
+          </div>
+        </div>
+
+        <aside class="mock-card" aria-label="Synthetic TagPulse Playwright audit example">
+          <div class="mock-top">
+            <div>
+              <div class="mock-kicker">SYNTHETIC PLAYWRIGHT AUDIT · CHECKOUT FIXTURE</div>
+              <div class="mock-host">checkout-fixture.test</div>
+            </div>
+            <div class="mock-score">
+              <strong>100</strong>
+              <span class="mock-pill">GRADE A</span>
+            </div>
+          </div>
+          <div class="mock-rows">
+            <div class="mock-row">
+              <span>GA4 Measurement Protocol v2</span>
+              <code>G-HEALTHY123 · page_view + purchase</code>
+            </div>
+            <div class="mock-row">
+              <span>Google Consent Mode v2 (EEA/UK)</span>
+              <code>13p3p3p3p5 → 13r3r3r3r5 · 4/4 PASS</code>
+            </div>
+            <div class="mock-row">
+              <span>GTM Container &amp; dataLayer</span>
+              <code>GTM-HEALTHY1 · PII redacted</code>
+            </div>
+            <div class="mock-row">
+              <span>Meta Pixel + CAPI Event ID</span>
+              <code>Purchase · 149.90 USD · eid ✓</code>
+            </div>
+          </div>
+          <div class="mock-alert">
+            <strong>CI / Webhook Regression Gate:</strong> If a theme deploy drops <code>gcd</code> or duplicates <code>page_view</code>, CLI exits with code <code>2</code> and Monitor API dispatches Slack / Discord / JSON webhook alerts.
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="proof-strip" aria-label="Verifiable Engineering Guarantees">
+      <div class="wrap proof-grid">
+        <div class="proof-item">
+          <div class="proof-val">Zero PII</div>
+          <div class="proof-label">Ephemeral <code>chrome.storage.session</code> only; auto-redacts email/phone/token keys</div>
+        </div>
+        <div class="proof-item">
+          <div class="proof-val">enqueueTabOp</div>
+          <div class="proof-label">Per-tab async queue prevents race conditions during concurrent sendBeacon bursts</div>
+        </div>
+        <div class="proof-item">
+          <div class="proof-val">SSRF Guard</div>
+          <div class="proof-label">Always blocks cloud metadata IPs; blocks private/loopback ranges in production</div>
+        </div>
+        <div class="proof-item">
+          <div class="proof-val">MIT License</div>
+          <div class="proof-label">Inspect every parser line, run real Chromium E2E tests, self-host with zero lock-in</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Built for Analytics Engineers, Performance Agencies &amp; QA Teams</h2>
+          <p>Shared decoding rules across the Chrome MV3 Extension (JavaScript) and the Playwright Auditor (Python) eliminate manual QA drift.</p>
+        </div>
+        <div class="grid-3">
+          <article class="feature-card">
+            <div class="icon-badge">v2</div>
+            <h3>Google Consent Mode v2 Decoder</h3>
+            <p>Decodes both <code>gcs</code> (<code>G100–G111</code>) and all 9 <code>gcd</code> bitmask states (<code>l, m, n, p, q, r, t, u, v</code>) across <code>ad_storage</code>, <code>analytics_storage</code>, <code>ad_user_data</code>, and <code>ad_personalization</code> with EEA/UK default-denied validation.</p>
+          </article>
+          <article class="feature-card">
+            <div class="icon-badge">GA4</div>
+            <h3>GA4 Batch POST, GTM &amp; Meta Pixel</h3>
+            <p>Parses GET and newline-delimited POST <code>/g/collect</code> batches, detects duplicate <code>page_view</code> and duplicate Meta Pixel fires, checks missing <code>value</code>/<code>currency</code>/<code>eid</code>, and redacts PII in <code>dataLayer</code> snapshots.</p>
+          </article>
+          <article class="feature-card">
+            <div class="icon-badge">PDF</div>
+            <h3>1-Click Client PDF Audit Reports</h3>
+            <p>Generates XSS-escaped, print-ready Client PDF Audit Reports (<code>window.print()</code>) plus raw JSON exports with deterministic Health Score (0–100) and prioritized engineering fixes.</p>
+          </article>
+          <article class="feature-card">
+            <div class="icon-badge">CLI</div>
+            <h3>Headless Chromium Playwright CLI &amp; API</h3>
+            <p>Runs real headless Chromium without injecting site SDKs. Supports optional CMP banner clicking (<code>--consent-selector</code>) to verify pre-consent (<code>13p3p3p3p5</code>) to post-accept (<code>13r3r3r3r5</code>) transitions.</p>
+          </article>
+          <article class="feature-card">
+            <div class="icon-badge">Δ</div>
+            <h3>Run-to-Run Regression Diffing</h3>
+            <p>Compares consecutive Playwright runs in SQLite WAL storage to highlight Health Score deltas, newly introduced tracking errors, dropped GA4 Measurement IDs, and broken assertions.</p>
+          </article>
+          <article class="feature-card">
+            <div class="icon-badge">⚡</div>
+            <h3>Slack, Discord &amp; JSON Webhooks</h3>
+            <p>Automatically formats failed monitor runs into Slack Block Kit, Discord Embeds, or structured JSON payloads and persists delivery status in <code>alert_logs</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="decoder" class="section section-alt">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Interactive Consent Mode v2 (<code>gcd</code> / <code>gcs</code>) Decoder</h2>
+          <p>Paste a raw GA4 <code>gcd</code> query parameter from Chrome DevTools or click a preset below. Runs 100% locally in your browser.</p>
+        </div>
+        <div class="decoder-shell">
+          <form id="decoder-form" class="decoder-controls">
+            <div class="field-group">
+              <label for="gcd-input">GA4 <code>gcd</code> Parameter</label>
+              <input id="gcd-input" class="field-input" type="text" value="13r3r3r3r5" autocomplete="off" />
+            </div>
+            <div class="field-group">
+              <label for="gcs-input">Optional <code>gcs</code> Parameter</label>
+              <input id="gcs-input" class="field-input" type="text" value="G111" autocomplete="off" />
+            </div>
+            <button class="btn btn-primary" type="submit">Decode</button>
+          </form>
+
+          <div class="preset-row" aria-label="Sample gcd presets">
+            <button class="preset-btn" type="button" data-preset-gcd="13p3p3p3p5" data-preset-gcs="G100">EEA Pre-Consent Denied (13p3p3p3p5)</button>
+            <button class="preset-btn" type="button" data-preset-gcd="13r3r3r3r5" data-preset-gcs="G111">EEA Post-Accept Granted (13r3r3r3r5)</button>
+            <button class="preset-btn" type="button" data-preset-gcd="13t3t3t3t5" data-preset-gcs="G111">GDPR Risk: Default Granted (13t3t3t3t5)</button>
+            <button class="preset-btn" type="button" data-preset-gcd="11l1l1l1l5" data-preset-gcs="G1--">Unconfigured Consent v2 (11l1l1l1l5)</button>
+          </div>
+
+          <div id="decoder-status" class="decoder-status" role="status" aria-live="polite"></div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Consent Signal</th>
+                  <th>Effective State</th>
+                  <th>Default</th>
+                  <th>Update</th>
+                  <th>Decoded Meaning</th>
+                </tr>
+              </thead>
+              <tbody id="decoder-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Quickstart: Extension + Playwright CLI &amp; Monitor API</h2>
+          <p>Load the least-privilege Chrome MV3 extension in 30 seconds or run automated Playwright audits in CI/CD.</p>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="code-card">
+              <div class="code-card-head">
+                <span>1. Playwright CLI &amp; Monitor API (Python 3.11+)</span>
+                <button class="copy-btn" type="button" data-copy-target="cmd-cli">Copy</button>
+              </div>
+              <div class="code-card-body">
+                <pre id="cmd-cli">git clone https://github.com/NGrey9/tagpulse.git
+cd tagpulse/monitor-api
+pip install -r requirements.txt
+playwright install chromium
+
+# Run a one-shot EEA Consent Mode v2 + GA4 CLI check
+python -m app.cli https://storefront.test/ \
+  --consent-selector "#accept-cookies" \
+  --require-eea-denied --min-score 90
+
+# Or start the 24/7 Web Dashboard &amp; REST API
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8787</pre>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="code-card">
+              <div class="code-card-head">
+                <span>2. Chrome MV3 Extension (Unpacked or Release ZIP)</span>
+                <button class="copy-btn" type="button" data-copy-target="cmd-ext">Copy</button>
+              </div>
+              <div class="code-card-body">
+                <pre id="cmd-ext"># Run JS parser + concurrency tests &amp; rebuild CWS ZIP
+node --test extension/tests/parsers.test.mjs
+node scripts/package-extension.mjs
+
+# Install in Chrome / Edge:
+# 1. Open chrome://extensions and enable Developer mode
+# 2. Click "Load unpacked" and select ./extension
+#    (or download dist/tagpulse-auditor-v1.0.0.zip from Releases)</pre>
+              </div>
+            </div>
+            <div class="checksum-box">
+              <strong>Verified <code>dist/tagpulse-auditor-v1.0.0.zip</code> SHA-256:</strong><br />
+              <code id="zip-sha256">e0911e223e221ff7a9823f7579fc0aa6e19e3fb78b2b925163793d6373024c22</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="monitoring" class="section section-alt">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Open-Source Core &amp; B2B Analytics QA Services</h2>
+          <p>Use TagPulse completely free under the MIT License, or partner with VeriStack Studio for turnkey deployment and funnel coverage.</p>
+        </div>
+        <div class="grid-3">
+          <article class="pricing-card">
+            <h3 class="tier-name">Open-Source Core (MIT)</h3>
+            <p class="tier-desc">Self-hosted Chrome MV3 Extension, Playwright CLI, FastAPI server &amp; Docker image.</p>
+            <div class="price">$0 <span>/ MIT License</span></div>
+            <ul class="tier-list">
+              <li>Zero-PII Chrome MV3 Extension + Client PDF export</li>
+              <li>Playwright Python CLI with CI exit code <code>2</code> on regressions</li>
+              <li>Self-hosted SQLite WAL dashboard + Slack/Discord webhooks</li>
+              <li>Full JS + Pytest/Playwright Chromium test suite</li>
+              <li>Source code &amp; deterministic CWS ZIP on GitHub</li>
+            </ul>
+            <div class="card-actions">
+              <a class="btn btn-outline btn-block" href="https://github.com/NGrey9/tagpulse/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer">Download Release v1.0.0</a>
+              <a class="btn btn-dark btn-block" href="https://github.com/NGrey9/tagpulse" target="_blank" rel="noopener noreferrer">Browse Source on GitHub</a>
+            </div>
+          </article>
+
+          <article class="pricing-card featured">
+            <span class="popular-tag">B2B Engineering Wedge</span>
+            <h3 class="tier-name">Custom Analytics QA Suite</h3>
+            <p class="tier-desc">Fixed-price milestone setup for e-commerce teams &amp; performance agencies.</p>
+            <div class="price">$600–$1,200 <span>/ fixed scope</span></div>
+            <ul class="tier-list">
+              <li>End-to-end Playwright checkout &amp; conversion funnel assertions</li>
+              <li>EEA/UK Consent Mode v2 CMP opt-in/opt-out transition tests</li>
+              <li>GitHub Actions CI regression gate + Slack/Discord alert routing</li>
+              <li>Custom GA4 / Meta Pixel / CAPI <code>eid</code> revenue validation</li>
+              <li>100% client IP ownership, delivered by VeriStack Studio</li>
+            </ul>
+            <div class="card-actions">
+              <a class="btn btn-primary btn-block" href="https://ngrey9.github.io/veristack-studio/#contact" target="_blank" rel="noopener noreferrer">Scope via VeriStack Studio</a>
+              <a class="btn btn-outline btn-block" href="mailto:nguyennhanqng123@gmail.com?subject=TagPulse%20B2B%20Analytics%20QA%20Scope">Email Maintainer Directly</a>
+            </div>
+          </article>
+
+          <article class="pricing-card">
+            <h3 class="tier-name">Managed 24/7 Monitoring</h3>
+            <p class="tier-desc">Hands-off hosted Playwright monitoring (Starter $29/mo · Agency $79/mo).</p>
+            <div class="price">Inquiry <span>/ waitlist</span></div>
+            <ul class="tier-list">
+              <li>Starter target: 5 sites, daily checks, 30-day diff history</li>
+              <li>Agency target: 25 sites, 6-hour checks, white-label reports</li>
+              <li>Per-client Slack, Discord &amp; generic JSON webhook routing</li>
+              <li>Hardened production SSRF isolation &amp; dedicated storage</li>
+              <li>Onboarding handled directly until self-serve checkout launches</li>
+            </ul>
+            <div class="card-actions">
+              <a class="btn btn-dark btn-block" href="https://ngrey9.github.io/veristack-studio/#contact" target="_blank" rel="noopener noreferrer">Request Managed Hosting</a>
+              <a class="btn btn-outline btn-block" href="mailto:nguyennhanqng123@gmail.com?subject=TagPulse%20Managed%20Monitoring%20Inquiry">Contact via Email</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="honesty-note">
+          <strong>Transparency Note:</strong> TagPulse publishes zero fabricated testimonials or vanity logos. Self-serve SaaS billing is not live yet—use the MIT open-source package immediately or contact <strong>Nguyen Thanh Nhan (VeriStack Studio)</strong> directly via <a href="https://ngrey9.github.io/veristack-studio/#contact" target="_blank" rel="noopener noreferrer">VeriStack Studio</a> or <a href="mailto:nguyennhanqng123@gmail.com">nguyennhanqng123@gmail.com</a>.
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <div class="wrap-narrow">
+        <div class="section-head">
+          <h2>Frequently Asked Questions</h2>
+        </div>
+        <article class="faq-item">
+          <h3>Does the Chrome Extension collect any personal data or browsing history?</h3>
+          <p>No. TagPulse Auditor runs 100% locally inside your browser using ephemeral <code>chrome.storage.session</code> storage that clears automatically when you navigate or close Chrome. Sensitive <code>dataLayer</code> keys (email, phone, password, token) are redacted before rendering. Read the full <a href="./privacy.html">Chrome Web Store Privacy Policy</a>.</p>
+        </article>
+        <article class="faq-item">
+          <h3>Why does the extension avoid broad <code>&lt;all_urls&gt;</code> host permissions?</h3>
+          <p>To enforce least privilege, <code>manifest.json</code> restricts <code>webRequest</code> host permissions strictly to known analytics collectors (GA4, GTM, DoubleClick, Meta Pixel, TikTok Pixel) and uses <code>activeTab</code> + <code>scripting</code> only when you explicitly click the toolbar icon.</p>
+        </article>
+        <article class="faq-item">
+          <h3>How does TagPulse protect self-hosted deployments against SSRF?</h3>
+          <p><code>monitor-api/app/schemas.py</code> always blocks cloud metadata endpoints (<code>169.254.169.254</code>, <code>metadata.google.internal</code>, <code>0.0.0.0</code>, <code>::</code>, link-local ranges). Enabling <code>TAGPULSE_ENV=production</code> or <code>TAGPULSE_BLOCK_PRIVATE_URLS=1</code> (set by default in <code>monitor-api/Dockerfile</code>) also rejects all loopback and private RFC1918/RFC4193 hosts on both target URLs and webhooks.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">TagPulse</div>
+          <p class="footer-desc">
+            Open-source Chrome MV3 Extension and Playwright GA4 / Google Consent Mode v2 Regression Auditor maintained by Nguyen Thanh Nhan (VeriStack Studio / NGrey9).
+          </p>
+        </div>
+        <div class="footer-links">
+          <a href="./privacy.html">Privacy Policy</a>
+          <a href="./terms.html">Terms of Service</a>
+          <a href="./refund.html">Refund Policy</a>
+          <a href="https://github.com/NGrey9/tagpulse" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://ngrey9.github.io/veristack-studio/" target="_blank" rel="noopener noreferrer">VeriStack Studio</a>
+          <a href="mailto:nguyennhanqng123@gmail.com">nguyennhanqng123@gmail.com</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Nguyen Thanh Nhan / VeriStack Studio (NGrey9) · MIT License</span>
+        <span>Zero-PII Chrome MV3 Architecture · Local-First Diagnostics</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

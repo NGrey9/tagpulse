@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — TagPulse Auditor (Chrome MV3) &amp; Monitor</title>
+  <meta name="description" content="Official 100% local-first Zero-PII Privacy Policy for the TagPulse Auditor Chrome MV3 Extension and TagPulse Monitor." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="logo" href="./index.html">
+        <span class="logo-mark" aria-hidden="true">∿</span>
+        <span>
+          TagPulse
+          <span class="logo-sub">Privacy Policy</span>
+        </span>
+      </a>
+      <button class="nav-toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="primary-nav">
+        Menu
+      </button>
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links" id="primary-nav">
+          <li><a href="./index.html">Home</a></li>
+          <li><a href="./privacy.html">Privacy</a></li>
+          <li><a href="./terms.html">Terms</a></li>
+          <li><a href="./refund.html">Refunds</a></li>
+          <li><a href="https://github.com/NGrey9/tagpulse" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="legal-hero">
+    <div class="wrap-narrow">
+      <h1>Privacy Policy</h1>
+      <div class="legal-meta">
+        Effective Date: December 26, 2026 · Maintainer: Nguyen Thanh Nhan / VeriStack Studio (NGrey9) · Applies to TagPulse Auditor (Chrome MV3 Extension) &amp; TagPulse Monitor
+      </div>
+    </div>
+  </section>
+
+  <main id="main-content" class="legal-body">
+    <div class="wrap-narrow">
+      <div class="callout">
+        <strong>100% Local-First, Zero-PII Chrome Extension Guarantee:</strong> TagPulse Auditor inspects analytics and marketing tags entirely inside your local Chrome browser. It never collects, transmits, logs, stores remotely, or sells browsing history, cookies, form inputs, authentication tokens, or Personally Identifiable Information (PII).
+      </div>
+
+      <h2>1. TagPulse Auditor Chrome Extension — Zero PII &amp; Chrome Web Store Limited Use</h2>
+      <p>
+        TagPulse Auditor's use and transfer of information received from Chrome APIs strictly adheres to the
+        <strong>Chrome Web Store User Data Policy, including the Limited Use requirements</strong>.
+      </p>
+      <ul>
+        <li><strong>Local-Only Processing (Zero Telemetry / Zero Network Egress):</strong> All parsing of GA4 (<code>/g/collect</code>), Google Consent Mode v2 (<code>gcs</code>/<code>gcd</code>), GTM containers, <code>dataLayer</code>, and Meta Pixel (<code>facebook.com/tr</code>) executes exclusively on your device. The extension makes zero outbound network requests to TagPulse, VeriStack Studio, or any third-party server.</li>
+        <li><strong>Ephemeral In-Memory Session Storage Only:</strong> Captured per-tab tag metadata is stored strictly in <code>chrome.storage.session</code> (in-memory only, serialized per tab via <code>enqueueTabOp</code>) and is automatically cleared when the tab navigates, closes, or when the browser exits.</li>
+        <li><strong>Automatic PII Redaction:</strong> Before displaying <code>dataLayer</code> snapshots or exporting printable Client PDF / JSON audit reports, TagPulse automatically redacts common sensitive keys (including <code>email</code>, <code>phone</code>, <code>password</code>, <code>secret</code>, <code>token</code>, <code>jwt</code>, <code>auth</code>, <code>address</code>, <code>first_name</code>, <code>last_name</code>, and email-formatted string values) to <code>[REDACTED]</code>.</li>
+        <li><strong>No Remote Code Execution:</strong> All scripts are bundled directly inside the signed extension package under a strict Manifest V3 Content Security Policy (<code>script-src 'self'; object-src 'self'</code>).</li>
+      </ul>
+
+      <h3>Chrome Extension Permission Justifications</h3>
+      <ul>
+        <li><code>webRequest</code> + scoped analytics <code>host_permissions</code> (<code>https://*.google-analytics.com/*</code>, <code>https://*.analytics.google.com/*</code>, <code>https://*.googletagmanager.com/*</code>, <code>https://*.doubleclick.net/*</code>, <code>https://*.facebook.com/tr*</code>, <code>https://connect.facebook.net/*</code>, <code>https://analytics.tiktok.com/*</code>): Required solely to observe outgoing analytics collector beacons (including GET query strings and multi-line POST batches) on the active tab. TagPulse intentionally does <strong>not</strong> request <code>&lt;all_urls&gt;</code>, <code>cookies</code>, <code>history</code>, or <code>tabs</code> permissions.</li>
+        <li><code>activeTab</code> &amp; <code>scripting</code>: Executed strictly on demand when the user explicitly clicks the TagPulse toolbar icon to read <code>GTM-*</code> script tags, resource timing URLs for server-side GTM detection, and a PII-redacted snapshot of <code>window.dataLayer</code> on the active tab only.</li>
+        <li><code>storage</code>: Used exclusively for ephemeral <code>chrome.storage.session</code> per-tab state and transferring the local audit payload to the bundled <code>report.html</code> print view. No data is persisted to <code>chrome.storage.sync</code> or remote servers.</li>
+      </ul>
+
+      <h2>2. Self-Hosted TagPulse Monitor CLI / API</h2>
+      <p>
+        When you self-host <code>monitor-api/</code> (MIT License) on your own workstation, CI runner, or private server, all SQLite WAL audit history, assertion rules, and webhook configurations remain 100% inside your infrastructure. TagPulse and VeriStack Studio receive zero telemetry from self-hosted instances.
+      </p>
+
+      <h2>3. Optional B2B Inquiries &amp; Managed Services</h2>
+      <p>
+        If you voluntarily contact Nguyen Thanh Nhan / VeriStack Studio via email or the studio contact page regarding custom B2B analytics QA engineering or managed monitoring:
+      </p>
+      <ul>
+        <li>We use your contact details and project inquiry solely to respond to your request and deliver agreed engineering work.</li>
+        <li>We never sell, rent, or trade contact information or audit outputs to third parties or data brokers.</li>
+        <li>If a third-party Merchant of Record is used for future commercial subscriptions, payment card processing and VAT/Sales Tax invoicing are handled solely by that PCI-DSS compliant processor; TagPulse does not store card numbers.</li>
+      </ul>
+
+      <h2>4. Data Retention &amp; Your Rights (GDPR, UK GDPR &amp; CCPA)</h2>
+      <ul>
+        <li><strong>Chrome Extension session buffer:</strong> Retained 0 seconds after tab navigation or browser exit; users can also clear captured hits immediately via the popup Clear button.</li>
+        <li><strong>Direct email inquiries:</strong> You may request access, correction, export, or deletion of your correspondence at any time by emailing <a href="mailto:nguyennhanqng123@gmail.com">nguyennhanqng123@gmail.com</a>. Privacy requests are answered within 5 business days.</li>
+      </ul>
+
+      <h2>5. Contact Information</h2>
+      <p>
+        <strong>Maintainer:</strong> Nguyen Thanh Nhan · VeriStack Studio (GitHub: <a href="https://github.com/NGrey9/tagpulse" target="_blank" rel="noopener noreferrer">NGrey9/tagpulse</a>)<br />
+        <strong>Privacy &amp; Security Contact:</strong> <a href="mailto:nguyennhanqng123@gmail.com">nguyennhanqng123@gmail.com</a><br />
+        <strong>Studio Contact Page:</strong> <a href="https://ngrey9.github.io/veristack-studio/#contact" target="_blank" rel="noopener noreferrer">https://ngrey9.github.io/veristack-studio/#contact</a>
+      </p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-bottom footer-compact">
+      <span>© 2026 Nguyen Thanh Nhan / VeriStack Studio (NGrey9) · MIT License</span>
+      <div class="footer-links">
+        <a href="./index.html">Home</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./terms.html">Terms of Service</a>
+        <a href="./refund.html">Refund Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TagPulse Monitor — 24/7 Playwright Tracking Dashboard</title>
+  <link rel="stylesheet" href="/static/dashboard.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="pulse-dot"></span>
+        <span>TagPulse <strong>Monitor</strong></span>
+      </div>
+      <div class="nav-actions">
+        <a href="/docs" class="btn btn-ghost" target="_blank" rel="noopener">REST API Docs</a>
+        <button id="btn-new-monitor" class="btn btn-primary" type="button">+ Add Monitor</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpis">
+      <div class="kpi-card">
+        <div class="kpi-label">Active Monitors</div>
+        <div id="kpi-total" class="kpi-val">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Passing</div>
+        <div id="kpi-passing" class="kpi-val text-green">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Failing / Alerts</div>
+        <div id="kpi-failing" class="kpi-val text-red">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Health Score</div>
+        <div id="kpi-avg" class="kpi-val">--</div>
+      </div>
+    </section>
+
+    <section class="panel instant-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Instant Playwright Audit</h2>
+          <p class="sub">Run a live Chromium tracking &amp; Consent Mode v2 audit on any URL without saving a monitor.</p>
+        </div>
+      </div>
+      <form id="instant-form" class="instant-form">
+        <input id="instant-url" type="url" required placeholder="https://storefront.test/" />
+        <input id="instant-selector" type="text" placeholder="Optional CMP button selector (e.g. #accept-cookies)" />
+        <button id="btn-instant-run" class="btn btn-dark" type="submit">Run Instant Audit</button>
+      </form>
+      <div id="instant-result" class="instant-result hidden"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Monitored Websites &amp; Funnels</h2>
+          <p class="sub">Automated Playwright checks for GA4, Consent Mode v2 (gcs/gcd), GTM, and Meta Pixel.</p>
+        </div>
+        <button id="btn-refresh" class="btn btn-ghost" type="button">↻ Refresh</button>
+      </div>
+      <div id="monitors-list" class="monitors-list">
+        <div class="empty">Loading monitors...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Create / Edit Monitor Modal -->
+  <div id="monitor-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title">New Monitor</h3>
+        <button id="btn-close-modal" class="close-btn" type="button">✕</button>
+      </div>
+      <form id="monitor-form" class="form-grid">
+        <input type="hidden" id="m-id" />
+        <label>
+          <span>Monitor Name</span>
+          <input id="m-name" type="text" required placeholder="Client Store — Checkout Funnel" />
+        </label>
+        <label>
+          <span>Target URL</span>
+          <input id="m-url" type="url" required placeholder="https://storefront.test/checkout" />
+        </label>
+        <div class="row-2">
+          <label>
+            <span>Check Interval (minutes)</span>
+            <input id="m-interval" type="number" min="15" max="10080" value="1440" />
+          </label>
+          <label>
+            <span>Min Health Score</span>
+            <input id="m-min-score" type="number" min="0" max="100" value="80" />
+          </label>
+        </div>
+        <div class="row-2">
+          <label>
+            <span>Alert Webhook URL (Slack / Discord / JSON)</span>
+            <input id="m-webhook" type="url" placeholder="https://hooks.slack.com/services/..." />
+          </label>
+          <label>
+            <span>Webhook Format</span>
+            <select id="m-webhook-format">
+              <option value="auto">Auto-detect</option>
+              <option value="slack">Slack Block Kit</option>
+              <option value="discord">Discord Embed</option>
+              <option value="generic">Generic JSON</option>
+            </select>
+          </label>
+        </div>
+        <div class="row-2">
+          <label>
+            <span>Expected GA4 ID (optional)</span>
+            <input id="m-ga4-id" type="text" placeholder="G-XXXXXXXXXX" />
+          </label>
+          <label>
+            <span>Optional Consent Button Selector</span>
+            <input id="m-consent-sel" type="text" placeholder="#onetrust-accept-btn-handler" />
+          </label>
+        </div>
+        <fieldset class="checks">
+          <legend>Tracking Assertions</legend>
+          <label class="chk"><input id="a-ga4-pv" type="checkbox" checked /> Require GA4 page_view</label>
+          <label class="chk"><input id="a-no-dup-ga4" type="checkbox" checked /> Block duplicate GA4 page_view</label>
+          <label class="chk"><input id="a-consent-v2" type="checkbox" checked /> Require Consent Mode v2 (gcd)</label>
+          <label class="chk"><input id="a-eea-denied" type="checkbox" /> Strict EEA default-denied check</label>
+          <label class="chk"><input id="a-meta-pv" type="checkbox" /> Require Meta Pixel PageView</label>
+          <label class="chk"><input id="a-no-dup-meta" type="checkbox" checked /> Block duplicate Meta Pixel</label>
+        </fieldset>
+        <div class="modal-actions">
+          <button id="btn-cancel-modal" class="btn btn-ghost" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Monitor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Run History & Diff Drawer Modal -->
+  <div id="detail-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <h3 id="detail-title">Monitor History &amp; Run Diagnostics</h3>
+        <button id="btn-close-detail" class="close-btn" type="button">✕</button>
+      </div>
+      <div id="detail-body" class="detail-body"></div>
+    </div>
+  </div>
+
+  <script src="/static/dashboard.js"></script>
+</body>
+</html>

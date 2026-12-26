@@ -1,0 +1,36 @@
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Node dependencies
+node_modules/
+
+# Local databases, logs & runtime secrets
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+monitor-api/data/
+.env
+.env.*
+!.env.example
+!monitor-api/.env.example
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Keep official release extension ZIP tracked
+dist/*
+!dist/tagpulse-auditor-v1.0.0.zip

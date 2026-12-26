@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "TagPulse Auditor — GA4, Consent Mode v2 & Meta Pixel",
+  "short_name": "TagPulse",
+  "version": "1.0.0",
+  "homepage_url": "https://ngrey9.github.io/tagpulse/",
+  "description": "Audit GA4 events, Google Consent Mode v2 (gcs/gcd), GTM dataLayer, and Meta Pixel beacons locally with 1-click Client PDF reports. Zero PII collected.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "TagPulse Auditor",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "webRequest",
+    "activeTab",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://*.google-analytics.com/*",
+    "https://*.analytics.google.com/*",
+    "https://*.googletagmanager.com/*",
+    "https://*.doubleclick.net/*",
+    "https://*.facebook.com/tr*",
+    "https://connect.facebook.net/*",
+    "https://analytics.tiktok.com/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

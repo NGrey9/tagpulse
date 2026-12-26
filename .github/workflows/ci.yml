@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify Extension, Docs, CLI & Monitor API (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Run Chrome Extension JS unit & concurrency tests
+        run: node --test extension/tests/parsers.test.mjs
+
+      - name: Run repository governance, docs & hygiene tests
+        run: node --test tests/verify-repo.test.mjs
+
+      - name: Validate manifest and rebuild deterministic CWS ZIP
+        run: node scripts/package-extension.mjs
+
+      - name: Install Python dependencies
+        working-directory: monitor-api
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Install Playwright Chromium (Linux)
+        if: runner.os == 'Linux'
+        working-directory: monitor-api
+        run: python -m playwright install --with-deps chromium
+
+      - name: Install Playwright Chromium (Windows)
+        if: runner.os == 'Windows'
+        working-directory: monitor-api
+        run: python -m playwright install chromium
+
+      - name: Run Python Pytest & Playwright Chromium E2E test suite
+        working-directory: monitor-api
+        run: pytest -v
