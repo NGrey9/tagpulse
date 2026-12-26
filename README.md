@@ -3,7 +3,7 @@
 **TagPulse** is an open-source (MIT) analytics QA and consent verification toolkit combining a **100% local-first Chrome Manifest V3 extension** with an automated **Playwright Chromium CLI & 24/7 FastAPI monitoring backend**.
 
 - **GitHub Repository:** [https://github.com/NGrey9/tagpulse](https://github.com/NGrey9/tagpulse)
-- **Live Documentation & Consent v2 Decoder:** [https://ngrey9.github.io/tagpulse/](https://ngrey9.github.io/tagpulse/)
+- **Live Zero-Install GA4 Consent Mode v2 & Ecommerce Audit Workbench:** [https://ngrey9.github.io/tagpulse/](https://ngrey9.github.io/tagpulse/)
 - **Chrome Web Store Privacy Policy (Zero PII):** [https://ngrey9.github.io/tagpulse/privacy.html](https://ngrey9.github.io/tagpulse/privacy.html)
 - **Maintainer:** Nguyen Thanh Nhan ([NGrey9](https://github.com/NGrey9) · [VeriStack Studio](https://ngrey9.github.io/veristack-studio/)) — `nguyennhanqng123@gmail.com`
 
@@ -75,10 +75,10 @@ tagpulse/
 4. Visit any storefront or marketing landing page and click the **TagPulse** toolbar icon to inspect GA4, Consent Mode v2 (`gcs`/`gcd`), GTM `dataLayer`, and Meta Pixel, or click **Export Client PDF Audit Report**.
 
 **Option B — Prebuilt Release Package (`v1.0.0`):**
-- Download `dist/tagpulse-auditor-v1.0.0.zip` from [GitHub Releases](https://github.com/NGrey9/tagpulse/releases/tag/v1.0.0) (40,767 bytes, 13 production files, zero test files or junk).
+- Download `dist/tagpulse-auditor-v1.0.0.zip` from [GitHub Releases](https://github.com/NGrey9/tagpulse/releases/tag/v1.0.0) (40,752 bytes, 13 production files, zero test files or junk).
 - Verify integrity:
   ```text
-  SHA-256: e0911e223e221ff7a9823f7579fc0aa6e19e3fb78b2b925163793d6373024c22
+  SHA-256: 3d545602144ed78387e731ba3348e67cdf64fc89626bc08c3fdede258cc75fbe
   ```
 - Rebuild deterministically at any time with:
   ```bash

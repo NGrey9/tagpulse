@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import http.server
 import json
+import threading
 import zipfile
 from pathlib import Path
 
@@ -18,6 +20,7 @@ DIST_ZIP = REPO_ROOT / "dist" / "tagpulse-auditor-v1.0.0.zip"
 def test_manifest_v3_least_privilege_and_cws_zip():
     manifest = json.loads((EXT_DIR / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["manifest_version"] == 3
+    assert 0 < len(manifest["description"]) <= 132, f"CWS description too long: {len(manifest['description'])}"
     assert manifest["homepage_url"] == "https://ngrey9.github.io/tagpulse/"
     assert set(manifest["permissions"]) == {"webRequest", "activeTab", "storage", "scripting"}
 
@@ -44,6 +47,7 @@ def test_manifest_v3_least_privilege_and_cws_zip():
 
         zip_manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
         assert zip_manifest["manifest_version"] == 3
+        assert 0 < len(zip_manifest["description"]) <= 132
         unowned_domain = "tagpulse" + ".dev"
         zip_popup = zf.read("popup.html").decode("utf-8")
         assert unowned_domain not in zip_popup
@@ -157,46 +161,147 @@ def test_docs_site_and_cws_privacy_readiness():
     assert unowned_domain not in popup_html
 
 
-def test_docs_pages_render_in_chromium_with_interactive_decoder_and_zero_errors():
-    """Render docs/index.html and docs/privacy.html in real Chromium, verifying interactive decoder & zero errors."""
+def _start_subpath_docs_server(docs_dir: Path):
+    """Serve docs/ under the exact GitHub Pages subpath `/tagpulse/` on an ephemeral localhost port."""
+
+    class SubpathHandler(http.server.SimpleHTTPRequestHandler):
+        def translate_path(self, path: str) -> str:
+            clean = path.split("?", 1)[0].split("#", 1)[0]
+            if clean == "/tagpulse" or clean == "/tagpulse/":
+                rel = "index.html"
+            elif clean.startswith("/tagpulse/"):
+                rel = clean[len("/tagpulse/") :]
+            else:
+                return str(docs_dir / "__not_found__")
+            return str((docs_dir / rel).resolve())
+
+        def log_message(self, format: str, *args) -> None:
+            return
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), SubpathHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server, f"http://127.0.0.1:{server.server_port}"
+
+
+def test_docs_pages_render_in_chromium_with_interactive_workbench_xss_and_subpath_audit():
+    """Subpath-audit /tagpulse/ and /tagpulse/privacy.html in real Chromium across desktop/mobile, presets, exports & XSS."""
     docs_dir = REPO_ROOT / "docs"
-    with sync_playwright() as p:
-        launch_kwargs = {"headless": True}
-        default_exe = p.chromium.executable_path
-        if not default_exe or not Path(default_exe).is_file():
-            resolved = resolve_chromium_executable()
-            assert resolved is not None, "No Chromium binary available"
-            launch_kwargs["executable_path"] = resolved
+    server, base_origin = _start_subpath_docs_server(docs_dir)
+    try:
+        with sync_playwright() as p:
+            launch_kwargs = {"headless": True}
+            default_exe = p.chromium.executable_path
+            if not default_exe or not Path(default_exe).is_file():
+                resolved = resolve_chromium_executable()
+                assert resolved is not None, "No Chromium binary available"
+                launch_kwargs["executable_path"] = resolved
 
-        browser = p.chromium.launch(**launch_kwargs)
-        try:
-            page = browser.new_page(viewport={"width": 1440, "height": 900})
-            errors: list[str] = []
-            page.on("pageerror", lambda err: errors.append(str(err)))
-            page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+            browser = p.chromium.launch(**launch_kwargs)
+            try:
+                context = browser.new_context(viewport={"width": 1440, "height": 900}, accept_downloads=True)
+                page = context.new_page()
+                console_errors: list[str] = []
+                page_errors: list[str] = []
+                failed_requests: list[str] = []
+                external_requests: list[str] = []
 
-            page.goto((docs_dir / "index.html").resolve().as_uri(), wait_until="domcontentloaded")
-            assert page.locator("#decoder-tbody tr").count() == 4
-            assert "EEA/UK COMPLIANT" in page.locator("#decoder-status").inner_text()
+                page.on("pageerror", lambda err: page_errors.append(str(err)))
+                page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+                page.on("requestfailed", lambda req: failed_requests.append(f"{req.url}: {req.failure}"))
+                page.on(
+                    "request",
+                    lambda req: external_requests.append(req.url)
+                    if not req.url.startswith((base_origin, "blob:", "data:"))
+                    else None,
+                )
 
-            # Click GDPR risk preset (13t3t3t3t5) and verify live DOM-safe update
-            page.locator('[data-preset-gcd="13t3t3t3t5"]').click()
-            assert "EEA/UK GDPR RISK" in page.locator("#decoder-status").inner_text()
-            assert "Granted by Default" in page.locator("#decoder-tbody").inner_text()
+                # 1. Load /tagpulse/ subpath and verify Preset 1 (EEA Compliant Consent Mode v2)
+                resp = page.goto(f"{base_origin}/tagpulse/", wait_until="networkidle")
+                assert resp is not None and resp.status == 200
+                assert page.locator("#consent-tbody tr").count() == 4
+                assert page.locator("#hits-tbody tr").count() == 2
+                assert "ALL CHECKS PASSED" in page.locator("#workbench-status").inner_text()
+                assert page.locator("#kpi-score").inner_text().strip() == "100"
 
-            # Check mobile viewport has zero horizontal overflow across all 4 docs pages
-            for page_name in ("index.html", "privacy.html", "terms.html", "refund.html"):
-                page.set_viewport_size({"width": 1440, "height": 900})
-                page.goto((docs_dir / page_name).resolve().as_uri(), wait_until="domcontentloaded")
-                overflow_desktop = page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth")
-                assert overflow_desktop is False, f"docs/{page_name} overflows on 1440px desktop viewport"
+                # 2. Switch to Preset 2 (GDPR Pre-Consent Violation)
+                page.locator('[data-preset="gdpr-violation"]').click()
+                status_gdpr = page.locator("#workbench-status").inner_text()
+                findings_gdpr = page.locator("#findings-list").inner_text()
+                assert "GDPR" in status_gdpr
+                assert "ad_user_data" in findings_gdpr and "ad_personalization" in findings_gdpr
+                assert "remarketing" in findings_gdpr.lower()
 
-                page.set_viewport_size({"width": 390, "height": 844})
-                overflow_mobile = page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth")
-                assert overflow_mobile is False, f"docs/{page_name} overflows on 390px mobile viewport"
+                # 3. Switch to Preset 3 (Double-Fire Purchase Inflation) & test JSON + Printable HTML downloads
+                page.locator('[data-preset="double-fire-purchase"]').click()
+                assert "2.00" in page.locator("#workbench-status").inner_text()
+                assert "$249.50 USD" in page.locator("#roas-panel").inner_text()
+                assert "$499.00 USD" in page.locator("#roas-panel").inner_text()
+                assert "pushUniquePurchase" in page.locator("#findings-list").inner_text()
 
-            page.goto((docs_dir / "privacy.html").resolve().as_uri(), wait_until="domcontentloaded")
-            assert "Chrome Web Store User Data Policy" in page.content()
-            assert errors == [], f"Browser errors on docs pages: {errors}"
-        finally:
-            browser.close()
+                with page.expect_download() as dl_json_info:
+                    page.locator("#btn-export-json").click()
+                json_text = Path(dl_json_info.value.path()).read_text(encoding="utf-8")
+                parsed_json = json.loads(json_text)
+                assert parsed_json["revenue"]["inflationMultiplier"] == 2
+                assert parsed_json["revenue"]["overcountRevenue"] == 249.5
+
+                with page.expect_download() as dl_html_info:
+                    page.locator("#btn-export-html").click()
+                exported_html = Path(dl_html_info.value.path()).read_text(encoding="utf-8")
+                assert "script-src 'none'" in exported_html
+                assert "ORD-2026-99421" in exported_html
+
+                # 4. XSS Injection Audit (raw payload + embedded in collect?v=2 URL)
+                xss_payload = "<img src=x onerror=window.__xss=1>"
+                page.locator("#workbench-input").fill(xss_payload)
+                page.locator("#btn-run-audit").click()
+                assert page.evaluate("() => window.__xss") is None
+
+                xss_url = (
+                    "collect?v=2&tid=G-XSS123&en="
+                    + xss_payload
+                    + "&gcs=G111&gcd=13r3r3r3r5&ep.transaction_id="
+                    + xss_payload
+                )
+                page.locator("#workbench-input").fill(xss_url)
+                page.locator("#btn-run-audit").click()
+                assert page.evaluate("() => window.__xss") is None
+                assert xss_payload in page.locator("#hits-tbody").inner_text()
+
+                with page.expect_download() as dl_xss_html_info:
+                    page.locator("#btn-export-html").click()
+                xss_exported_html = Path(dl_xss_html_info.value.path()).read_text(encoding="utf-8")
+                assert xss_payload not in xss_exported_html
+                assert "&lt;img src=x onerror=window.__xss=1&gt;" in xss_exported_html
+
+                # Restore clean preset before viewport overflow audit
+                page.locator('[data-preset="eea-compliant"]').click()
+
+                # 5. Desktop 1440x900 & Mobile 390x844 overflow checks across subpath pages
+                for route in ("/tagpulse/", "/tagpulse/privacy.html", "/tagpulse/terms.html", "/tagpulse/refund.html"):
+                    page.set_viewport_size({"width": 1440, "height": 900})
+                    r_d = page.goto(f"{base_origin}{route}", wait_until="networkidle")
+                    assert r_d is not None and r_d.status == 200
+                    assert page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth") is False, (
+                        f"{route} overflows on 1440x900"
+                    )
+
+                    page.set_viewport_size({"width": 390, "height": 844})
+                    r_m = page.goto(f"{base_origin}{route}", wait_until="networkidle")
+                    assert r_m is not None and r_m.status == 200
+                    assert page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth") is False, (
+                        f"{route} overflows on 390x844"
+                    )
+
+                page.goto(f"{base_origin}/tagpulse/privacy.html", wait_until="networkidle")
+                assert "Chrome Web Store User Data Policy" in page.content()
+                assert console_errors == [], f"Console errors: {console_errors}"
+                assert page_errors == [], f"Page errors: {page_errors}"
+                assert failed_requests == [], f"Failed network requests: {failed_requests}"
+                assert external_requests == [], f"Unexpected external requests: {external_requests}"
+            finally:
+                browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()

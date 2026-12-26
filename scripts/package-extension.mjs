@@ -22,6 +22,16 @@ if (manifest.manifest_version !== 3) {
   throw new Error(`Expected manifest_version 3, got ${manifest.manifest_version}`);
 }
 
+const CWS_MAX_DESCRIPTION_LENGTH = 132;
+if (typeof manifest.description !== "string" || manifest.description.trim().length === 0) {
+  throw new Error("manifest.json must define a non-empty description");
+}
+if (manifest.description.length > CWS_MAX_DESCRIPTION_LENGTH) {
+  throw new Error(
+    `manifest.json description exceeds Chrome Web Store ${CWS_MAX_DESCRIPTION_LENGTH}-char limit (${manifest.description.length} chars)`
+  );
+}
+
 const forbiddenPerms = new Set([
   "<all_urls>",
   "tabs",

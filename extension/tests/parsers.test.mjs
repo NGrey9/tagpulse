@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import {
   decodeGcs,
@@ -270,4 +273,19 @@ test("enqueueTabOp serializes concurrent per-tab storage updates without losing 
   assert.equal(store.length, 20);
   assert.equal(store[0], "beacon-0");
   assert.equal(store[19], "beacon-19");
+});
+
+test("manifest.json complies with Chrome Web Store <= 132 char description limit and MV3 least privilege", () => {
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const manifestPath = path.resolve(__dirname, "..", "manifest.json");
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+
+  assert.equal(manifest.manifest_version, 3);
+  assert.equal(typeof manifest.description, "string");
+  assert.ok(manifest.description.trim().length > 0, "manifest.description must be non-empty");
+  assert.ok(
+    manifest.description.length <= 132,
+    `manifest.description (${manifest.description.length} chars) exceeds Chrome Web Store 132-char limit`
+  );
+  assert.ok(manifest.name.length <= 75, "manifest.name must be <= 75 chars for CWS");
 });

@@ -172,10 +172,15 @@ test("GitHub Pages docs/ HTML pages have balanced tags, subpath-safe links, zero
     assert.doesNotMatch(content, /\binnerHTML\b/i, `docs/${file}: innerHTML forbidden`);
     assert.doesNotMatch(content, /<script\b[^>]*src="https?:/i, `docs/${file}: external script CDN forbidden`);
     assert.doesNotMatch(content, /<link\b[^>]*href="https?:/i, `docs/${file}: external stylesheet/font CDN forbidden`);
+    assert.match(
+      content,
+      /<meta\s+http-equiv="Content-Security-Policy"\s+content="[^"]*default-src 'none'[^"]*script-src 'self'[^"]*connect-src 'none'[^"]*"\s*\/>/i,
+      `docs/${file}: missing Strict CSP meta policy`
+    );
   }
 
   const appJs = fs.readFileSync(path.join(DOCS_DIR, "app.js"), "utf8");
-  for (const sink of [/\binnerHTML\b/i, /\bouterHTML\b/i, /\binsertAdjacentHTML\s*\(/i, /\beval\s*\(/]) {
+  for (const sink of [/\binnerHTML\b/i, /\bouterHTML\b/i, /\binsertAdjacentHTML\s*\(/i, /\beval\s*\(/, /\bnew\s+Function\s*\(/]) {
     assert.doesNotMatch(appJs, sink, `docs/app.js matched forbidden sink ${sink}`);
   }
 
@@ -246,6 +251,13 @@ test("Zero local paths, zero placeholders, zero fake Polar links, zero secrets &
     }
   }
 
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "extension", "manifest.json"), "utf8"));
+  assert.equal(manifest.manifest_version, 3);
+  assert.ok(
+    typeof manifest.description === "string" && manifest.description.trim().length > 0 && manifest.description.length <= 132,
+    `extension/manifest.json description (${manifest.description?.length}) exceeds Chrome Web Store 132-char limit`
+  );
+
   // Verify prebuilt CWS ZIP SHA-256 matches documented checksums in README.md, docs/index.html & CHANGELOG.md
   const zipSha256 = crypto.createHash("sha256").update(fs.readFileSync(DIST_ZIP)).digest("hex");
   const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
@@ -264,6 +276,11 @@ test("Zero local paths, zero placeholders, zero fake Polar links, zero secrets &
     "nguyennhanqng123@gmail.com",
     "enqueueTabOp",
     "SSRF",
+    'data-preset="eea-compliant"',
+    'data-preset="gdpr-violation"',
+    'data-preset="double-fire-purchase"',
+    'id="btn-export-json"',
+    'id="btn-export-html"',
   ]) {
     assert.ok(indexHtml.includes(required), `docs/index.html missing required reference: ${required}`);
   }
