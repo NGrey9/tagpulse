@@ -2,9 +2,10 @@
 
 **TagPulse** is an open-source (MIT) analytics QA and consent verification toolkit combining a **100% local-first Chrome Manifest V3 extension** with an automated **Playwright Chromium CLI & 24/7 FastAPI monitoring backend**.
 
-- **GitHub Repository:** [https://github.com/NGrey9/tagpulse](https://github.com/NGrey9/tagpulse)
 - **Live Zero-Install GA4 Consent Mode v2 & Ecommerce Audit Workbench:** [https://ngrey9.github.io/tagpulse/](https://ngrey9.github.io/tagpulse/)
-- **Chrome Web Store Privacy Policy (Zero PII):** [https://ngrey9.github.io/tagpulse/privacy.html](https://ngrey9.github.io/tagpulse/privacy.html)
+- **Live Polar.sh USD Checkout (Instant License Key + `tagpulse-pro-v1.0.0.zip` `94,648 B` & `.sha256` · [14-Day Refund Policy](https://ngrey9.github.io/tagpulse/refund.html)):**
+  - **[Buy TagPulse Pro Indie (`$49` USD one-time)](https://buy.polar.sh/polar_cl_yLtimau3JayAkoPGq2BPqwxjpGMI7pCitlBWC2eZezF)** · **[Buy TagPulse Pro Agency (`$149` USD one-time)](https://buy.polar.sh/polar_cl_PBHQyF7ZSez45sKAUj06dDtk0m89eWWzRX3ok1ukK6J)**
+- **GitHub Repository & CWS Privacy Policy:** [https://github.com/NGrey9/tagpulse](https://github.com/NGrey9/tagpulse) · [Zero-PII Privacy Policy](https://ngrey9.github.io/tagpulse/privacy.html)
 - **Maintainer:** Nguyen Thanh Nhan ([NGrey9](https://github.com/NGrey9) · [VeriStack Studio](https://ngrey9.github.io/veristack-studio/)) — `nguyennhanqng123@gmail.com`
 
 ---
